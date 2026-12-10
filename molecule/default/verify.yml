@@ -96,7 +96,7 @@
     - name: Verify | PAM password stack carries the STIG hashing and quality settings (UBTU-24-300016, 400220)
       ansible.builtin.assert:
         that:
-          - (verify_common_password.content | b64decode) is search('^password.*pam_pwquality.so.*retry=[1-3]', multiline=True)
+          - (verify_common_password.content | b64decode) is search('^password.*pam_pwquality[.]so[ \\t]+(?:[^ \\t\\n]+[ \\t]+)*retry=[1-3](?:[ \\t]|$)', multiline=True)
           - (verify_common_password.content | b64decode) is search('^password.*pam_unix.so.*sha512', multiline=True)
           # UBTU-24-400220 - the check-content is a finding when rounds is below 100000, so
           # anything with fewer than six digits fails here too.
@@ -145,7 +145,7 @@
           - "'nullok' not in (verify_common_password_after.content | b64decode)"
           - (verify_common_password_after.content | b64decode) is search('^password.*pam_unix.so.*sha512', multiline=True)
           - (verify_common_password_after.content | b64decode) is search('^password.*pam_unix.so.*rounds=[1-9][0-9]{5,}', multiline=True)
-          - (verify_common_password_after.content | b64decode) is search('^password.*pam_pwquality.so.*retry=[1-3]', multiline=True)
+          - (verify_common_password_after.content | b64decode) is search('^password.*pam_pwquality[.]so[ \\t]+(?:[^ \\t\\n]+[ \\t]+)*retry=[1-3](?:[ \\t]|$)', multiline=True)
         fail_msg: "common-password lost nullok removal, sha512, rounds>=100000 or the pwquality retry after regeneration"
         success_msg: "common-password hardening survives regeneration"
 
