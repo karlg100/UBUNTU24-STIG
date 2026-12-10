@@ -34,6 +34,17 @@
       ansible.builtin.debug:
         msg: system has been discovered as a container
 
+- name: "Run audit-only workflow before remediation prerequisites"
+  when:
+    - audit_only
+    - not ansible_check_mode
+  tags:
+    - always
+    - run_audit
+    - molecule-idempotence-notest
+  ansible.builtin.import_tasks:
+    file: pre_remediation_audit.yml
+
 - name: "Check password set for connecting user"
   when:
     - ansible_facts['env']['SUDO_USER'] is defined
@@ -78,11 +89,13 @@
     manager: auto
 
 - name: "Include prerequisite checks"
+  when: not audit_only
   tags: always
   ansible.builtin.import_tasks:
     file: check_prereqs.yml
 
 - name: "Include prelim tasks"
+  when: not audit_only
   tags:
     - prelim_tasks
     - run_audit
@@ -90,7 +103,9 @@
     file: prelim.yml
 
 - name: "Include CAT I patches"
-  when: ubtu24stig_cat1
+  when:
+    - not audit_only
+    - ubtu24stig_cat1
   tags:
     - CAT1
     - high
@@ -98,7 +113,9 @@
     file: Cat1/main.yml
 
 - name: "Include CAT II patches"
-  when: ubtu24stig_cat2
+  when:
+    - not audit_only
+    - ubtu24stig_cat2
   tags:
     - CAT2
     - medium
@@ -106,7 +123,9 @@
     file: Cat2/main.yml
 
 - name: "Include CAT III patches"
-  when: ubtu24stig_cat3
+  when:
+    - not audit_only
+    - ubtu24stig_cat3
   tags:
     - CAT3
     - low
@@ -114,7 +133,9 @@
     file: Cat3/main.yml
 
 - name: "Run auditd logic"
-  when: update_audit_template
+  when:
+    - not audit_only
+    - update_audit_template
   tags: always
   ansible.builtin.import_tasks:
     file: auditd.yml
@@ -124,7 +145,9 @@
   ansible.builtin.meta: flush_handlers
 
 - name: "Reboot system"
-  when: reboot_required
+  when:
+    - not audit_only
+    - reboot_required
   tags: always
   block:
     - name: "Reboot system if not skipped"
@@ -138,7 +161,9 @@
       changed_when: false
 
 - name: "Run post remediation audit"
-  when: run_audit
+  when:
+    - not audit_only
+    - run_audit
   tags:
     - always
     - molecule-idempotence-notest
@@ -148,6 +173,7 @@
 - name: Add ansible file showing Benchmark and levels applied if audit details not present
   when:
     - create_benchmark_facts
+    - not audit_only
     - (post_audit_results is defined) or
       (ansible_local['audit_results']['lockdown_audit_details']['audit_summary'] is undefined and post_audit_results is undefined)
   tags:

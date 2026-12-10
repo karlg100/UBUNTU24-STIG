@@ -33,7 +33,6 @@
 - name: "PRELIM | Include pre-remediation audit tasks"
   when:
     - run_audit or audit_only
-    - setup_audit
   tags:
     - always
     - molecule-idempotence-notest
