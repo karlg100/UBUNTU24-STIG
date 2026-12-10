@@ -477,7 +477,7 @@
     path: /etc/gdm3/greeter.dconf-defaults
     section: 'org/gnome/login-screen'
     option: banner-message-text
-    value: "{{ ubtu24stig_logon_banner | join('\n') }}"
+    value: "{{ ubtu24stig_logon_banner | to_json(ensure_ascii=False) }}"
     mode: 'go-wx'
   notify:
     - Update_dconf
