@@ -3,13 +3,15 @@
 
 if [ -n "$SSH_CLIENT" ] || [ -n "$SSH_TTY" ]; then
 while true; do
-read -p "
+if ! IFS= read -r -p "
 {{ ubtu24stig_logon_banner }}
 
-Do you agree? [y/N] " yn
+Do you agree? [y/N] " yn; then
+    exit 1
+fi
 case $yn in
 [Yy]* ) break ;;
-[Nn]* ) exit 1 ;;
+[Nn]* | '' ) exit 1 ;;
 esac
 done
 fi
