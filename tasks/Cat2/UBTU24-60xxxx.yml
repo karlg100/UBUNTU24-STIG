@@ -255,9 +255,11 @@
       when:
         - ubtu24stig_disruption_high
         - "'ALLOW IN' in discovered_ufw_limit_status.stdout"
-        - "'on ' not in discovered_ufw_limit_status.stdout"
-      ansible.builtin.command: ufw limit "{{ ansible_facts['default_ipv4']['interface'] }}"
-      changed_when: false
+      community.general.ufw:
+        rule: limit
+        direction: in
+        interface: "{{ ansible_facts['default_ipv4']['interface'] }}"
+        insert: 1
 
     - name: MEDIUM | UBTU-24-600200 | WARN | Ubuntu 24.04 LTS must configure the uncomplicated firewall to rate-limit impacted network interfaces. | warning
       when: not ubtu24stig_disruption_high
