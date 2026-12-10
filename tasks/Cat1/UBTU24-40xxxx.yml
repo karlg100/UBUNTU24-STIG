@@ -4,7 +4,7 @@
   when:
     - ubtu24stig_400370
     - ubtu24stig_use_sssd
-    - "'libpam-pkcs11' in ansible_facts['packages']"
+    - "'sssd' in ansible_facts['packages']"
   tags:
     - UBTU-24-400370
     - CAT1
