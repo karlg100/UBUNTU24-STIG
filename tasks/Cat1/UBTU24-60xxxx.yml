@@ -31,6 +31,25 @@
       changed_when: true
       notify: Change_requires_reboot
 
+    - name: HIGH | UBTU-24-600030 | AUDIT | Read the running kernel FIPS status
+      when:
+        - ubtu24stig_subscribed
+        - ubtu24stig_disruption_high
+      ansible.builtin.command: cat /proc/sys/crypto/fips_enabled
+      changed_when: false
+      failed_when: discovered_fips_kernel_status.rc not in [ 0, 1 ]
+      check_mode: false
+      register: discovered_fips_kernel_status
+
+    - name: HIGH | UBTU-24-600030 | PATCH | Preserve the reboot requirement until the FIPS kernel is active
+      when:
+        - ubtu24stig_subscribed
+        - ubtu24stig_disruption_high
+        - not ansible_check_mode
+        - discovered_fips_kernel_status.stdout != '1'
+      ansible.builtin.set_fact:
+        reboot_required: true
+
     - name: "HIGH | UBTU-24-600030 | WARN | Ubuntu 24.04 LTS must implement NIST FIPS-validated cryptography to protect classified information and for the following: To provision digital signatures, to generate cryptographic hashes, and to protect unclassified information requiring confidentiality and cryptographic protection in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards. | Warning"
       when:
         - not ubtu24stig_subscribed
