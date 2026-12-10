@@ -66,7 +66,7 @@
     - NIST800-53R4_IA-3
     - gnome
   ansible.builtin.lineinfile:
-    path: etc/dconf/db/local.d/locks/00-security-settings-lock
+    path: /etc/dconf/db/local.d/locks/00-security-settings-lock
     regexp: ^\/org\/gnome\/desktop\/media-handling\/autorun-never
     line: '/org/gnome/desktop/media-handling/autorun-never'
     create: true
@@ -90,7 +90,7 @@
     - NIST800-53R4_AC-11
     - gnome
   ansible.builtin.lineinfile:
-    path: etc\/dconf\/db\/local.d\/locks\/00-security-settings-lock
+    path: /etc/dconf/db/local.d/locks/00-security-settings-lock
     regexp: ^\/org\/gnome\/settings-daemon\/peripherals\/smartcard\/removal-action
     line: '/org/gnome/settings-daemon/peripherals/smartcard/removal-action'
     create: true
@@ -122,7 +122,7 @@
 
     - name: MEDIUM | UBTU-24-200043 | PATCH | Ubuntu 24.04 LTS must conceal, via the session lock, information previously visible on the display with a publicly viewable image.
       ansible.builtin.lineinfile:
-        path: etc\/dconf\/db\/local.d\/locks\/00-security-settings-lock
+        path: /etc/dconf/db/local.d/locks/00-security-settings-lock
         regexp: ^\/org\/gnome\/desktop\/screensaver/picture-uri
         line: '/org/gnome/desktop/screensaver/picture-uri'
         create: true
