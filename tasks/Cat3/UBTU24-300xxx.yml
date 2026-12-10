@@ -13,18 +13,21 @@
     - apt
   block:
     - name: LOW | UBTU-24-300001 | AUDIT | Ubuntu 24.04 LTS Advance Package Tool (APT) must be configured to prevent the installation of patches, service packs, device drivers, or Ubuntu 24.04 LTS components without verification they have been digitally signed using a certificate that is recognized and approved by the organization.
-      when: "'/etc/apt/apt.conf.d/01-vendor-ubuntu' in item"
       ansible.builtin.replace:
-        path: "{{ item }}"
-        regexp: ^(APT::Get::AllowUnauthenticated "true";)
-        replace: '#\1'
+        path: "{{ item.path }}"
+        regexp: '(?i)^(\s*APT::Get::AllowUnauthenticated\s+)"true"\s*;'
+        replace: '\1"false";'
       loop: "{{ prelim_apt_conf_files.files }}"
 
     - name: LOW | UBTU-24-300001 | AUDIT | Ubuntu 24.04 LTS Advance Package Tool (APT) must be configured to prevent the installation of patches, service packs, device drivers, or Ubuntu 24.04 LTS components without verification they have been digitally signed using a certificate that is recognized and approved by the organization.
       ansible.builtin.lineinfile:
         path: /etc/apt/apt.conf.d/01-vendor-ubuntu
-        regexp: APT::Get::AllowUnauthenticated "true";
+        regexp: '^\s*APT::Get::AllowUnauthenticated\s+'
         line: APT::Get::AllowUnauthenticated "false";
+        create: true
+        owner: root
+        group: root
+        mode: '0644'
 
 - name: LOW | UBTU-24-300017 | PATCH | Ubuntu 24.04 LTS must enforce a delay of at least four seconds between logon prompts following a failed logon attempt.
   when: ubtu24stig_300017
