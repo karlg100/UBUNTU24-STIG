@@ -28,7 +28,7 @@
         - ubtu24stig_disruption_high
       ansible.builtin.file:
         path: "{{ item }}"
-        mode: 'u-w,g-wx,o-rwx'
+        mode: 'u-x,g-wx,o-rwx'
       loop: "{{ discovered_var_log_logfiles.stdout_lines }}"
 
     - name: MEDIUM | UBTU-24-700010 | WARN | Ubuntu 24.04 LTS must generate error messages that provide information necessary for corrective actions without revealing information that could be exploited by adversaries. | Warning
