@@ -303,11 +303,11 @@
     - name: MEDIUM | UBTU-24-300012 | AUDIT | Ubuntu 24.04 LTS must have system commands owned by root or a system account. | Discover
       ansible.builtin.shell: |
         set -o pipefail
-        find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin ! -uid > {{ min_int_uid }} -type f -exec stat -c "%n" '{}' \;
+        find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin -uid +"{{ (min_int_uid | int) - 1 }}" -type f -exec stat -c "%n" '{}' \;
       args:
         executable: "{{ ubtu24stig_shell_executable }}"
       changed_when: false
-      failed_when: discovered_system_bin_files_owner.rc not in [ 0, 1 ]
+      failed_when: discovered_system_bin_files_owner.rc != 0
       register: discovered_system_bin_files_owner
 
     - name: MEDIUM | UBTU-24-300012 | PATCH | Ubuntu 24.04 LTS must have system commands owned by root or a system account. | Secure if not root or system acct
