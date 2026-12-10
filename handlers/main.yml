@@ -48,9 +48,13 @@
 
 - name: Auditd_immutable_check
   when: not system_is_container
-  ansible.builtin.command: grep -c "^-e 2" /etc/audit/rules.d/audit.rules
+  ansible.builtin.shell: |
+    set -o pipefail
+    auditctl -s | awk '$1 == "enabled" { print ($2 == 2 ? 1 : 0) }'
+  args:
+    executable: /bin/bash
   changed_when: false
-  failed_when: discovered_auditd_immutable_check.rc not in [ 0, 1 ]
+  failed_when: discovered_auditd_immutable_check.rc != 0 or discovered_auditd_immutable_check.stdout not in [ '0', '1' ]
   register: discovered_auditd_immutable_check
 
 - name: Audit_immutable_fact
