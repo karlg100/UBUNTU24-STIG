@@ -64,7 +64,7 @@
 
     - name: LOW | UBTU-24-100450 | PATCH | Ubuntu 24.04 LTS audit event multiplexor must be configured to offload audit logs onto a different system or storage media from the system being audited.
       ansible.builtin.lineinfile:
-        path: /etc/audit/plugins.d/audisp-remote.conf
+        path: /etc/audit/audisp-remote.conf
         regexp: remote_server\s*=\s*
         line: "remote_server = {{ ubtu24stig_remotelog_server_address }}"
         mode: 'u-x,go-rwx'
