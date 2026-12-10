@@ -50,7 +50,7 @@
       when: discovered_aide_db_present.stat.exists
       ansible.builtin.command: aide -c /etc/aide/aide.conf --check
       changed_when: false
-      failed_when: discovered_aide_check.rc not in [ 0, 7 ]
+      failed_when: discovered_aide_check.rc not in [ 0, 1, 2, 3, 4, 5, 6, 7 ]
       register: discovered_aide_check
 
     - name: MEDIUM | UBTU-24-100110 | PATCH | Ubuntu 24.04 LTS must configure AIDE to perform file integrity checking on the file system if installed. | Initiate aide DB
