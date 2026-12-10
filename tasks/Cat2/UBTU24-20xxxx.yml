@@ -115,8 +115,8 @@
       community.general.ini_file:
         path: /etc/dconf/db/local.d/00-security-settings
         section: "org/gnome/desktop/screensaver"
-        option: picture-uri=
-        value: ''
+        option: picture-uri
+        value: "''"
         mode: 'u-x,go-wx'
       notify: Update_dconf
 

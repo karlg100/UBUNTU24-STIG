@@ -35,8 +35,8 @@
   community.general.ini_file:
     path: /etc/dconf/db/local.d/00-screensaver
     section: "org/gnome/settings-daemon/plugins/media-keys"
-    option: logout=
-    value: "['']"
+    option: logout
+    value: '@as []'
     mode: 'u-x,go-wx'
   notify: Update_dconf
 
