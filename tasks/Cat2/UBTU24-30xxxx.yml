@@ -504,7 +504,7 @@
       when: discovered_sudoers_nopasswd.stdout | length > 0
       ansible.builtin.replace:
         path: "{{ item }}"
-        regexp: '^((?!#|{% for name in ubtu24stig_sudoers_exclude_nopasswd_list %}{{ name }}{% if not loop.last -%}|{%- endif -%}{% endfor %}).*)NOPASSWD(.*)'
+        regexp: '^(?!\s*#){% if ubtu24stig_sudoers_exclude_nopasswd_list | length > 0 %}(?!\s*(?:{{ ubtu24stig_sudoers_exclude_nopasswd_list | map("regex_escape") | join("|") }})(?:\s|,)){% endif %}([^#\n]*)\bNOPASSWD\b(.*)'
         replace: '\1PASSWD\2'
         validate: '/usr/sbin/visudo -cf %s'
       loop: "{{ discovered_sudoers_nopasswd.stdout_lines }}"
