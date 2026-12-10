@@ -22,23 +22,21 @@
   when: audit_output_collection_method == "copy"
   ansible.builtin.copy:
     src: "{{ item }}"
-    dest: "{{ audit_output_destination }}"
+    dest: "{{ audit_output_destination | regex_replace('/+$', '') }}/"
+    directory_mode: '0750'
     mode: 'u-x,go-wx'
-    flat: true
-  failed_when: false
+    remote_src: true
   register: discovered_audit_copy_state
-  loop:
-    - "{{ pre_audit_outfile }}"
-    - "{{ post_audit_outfile }}"
+  loop: "{{ [pre_audit_outfile] + ([] if audit_only else [post_audit_outfile]) }}"
 
 - name: "POST | FETCH | Fetch files and copy to controller | Warning if issues with fetch_audit_files"
   when:
-    - (audit_output_collection_method == "fetch" and not discovered_audit_fetch_state.changed) or
-      (audit_output_collection_method == "copy" and not discovered_audit_copy_state.changed)
+    - audit_output_collection_method == "fetch"
+    - not discovered_audit_fetch_state.changed
   block:
     - name: "POST | FETCH | Fetch files and copy to controller | Warning if issues with fetch_audit_files"
       ansible.builtin.debug:
-        msg: "Warning!! Unable to write to localhost {{ audit_output_destination }} for audit file copy"
+        msg: "Warning!! Unable to write to {{ audit_output_destination }} for audit file copy"
 
     - name: "POST | FETCH | Fetch files and copy to controller | Warning if issues with fetch_audit_files"
       vars:
