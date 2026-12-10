@@ -34,9 +34,30 @@
       loop: "{{ discovered_security_cached_auth_timeout.files }}"
       notify: Restart_sssd
 
-    - name: LOW | UBTU-24-400340 | PATCH | Ubuntu 24.04 LTS must be configured such that Pluggable Authentication Module (PAM) prohibits the use of cached authentications after one day. | Ensure settings exist
-      ansible.builtin.lineinfile:
+    - name: LOW | UBTU-24-400340 | AUDIT | Read SSSD configuration sections
+      ansible.builtin.slurp:
+        src: /etc/sssd/sssd.conf
+      register: discovered_sssd_config_sections
+
+    - name: LOW | UBTU-24-400340 | PATCH | Remove PAM-only setting from other SSSD sections
+      community.general.ini_file:
         path: /etc/sssd/sssd.conf
-        regexp: ^(#|)\s*offline_credentials_expiration\s*=\s*(?!1)
-        line: offline_credentials_expiration = 1
+        section: "{{ item }}"
+        option: offline_credentials_expiration
+        state: absent
+        owner: root
+        group: root
+        mode: '0600'
+      loop: "{{ (discovered_sssd_config_sections.content | b64decode) | regex_findall('(?m)^\\s*\\[([^\\]]+)\\]') | map('trim') | reject('equalto', 'pam') | list }}"
+      notify: Restart_sssd
+
+    - name: LOW | UBTU-24-400340 | PATCH | Ubuntu 24.04 LTS must be configured such that Pluggable Authentication Module (PAM) prohibits the use of cached authentications after one day. | Ensure settings exist
+      community.general.ini_file:
+        path: /etc/sssd/sssd.conf
+        section: pam
+        option: offline_credentials_expiration
+        value: '1'
+        owner: root
+        group: root
+        mode: '0600'
       notify: Restart_sssd
