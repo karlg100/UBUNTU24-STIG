@@ -87,5 +87,5 @@
   ansible.builtin.lineinfile:
     path: /etc/chrony/chrony.conf
     regexp: ^(#|)makestep
-    line: makestep 1 1
+    line: makestep 1 -1
   notify: Restart_chrony
