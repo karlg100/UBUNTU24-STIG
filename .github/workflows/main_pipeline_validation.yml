@@ -138,7 +138,7 @@ jobs:
     # Remove test system - User secrets to keep if necessary
 
       - name: Tofu Destroy
-        if: always() && env.ENABLE_DEBUG == 'false'
+        if: always() && env.ENABLE_DEBUG != 'true'
         env:
           OSVAR: ${{ vars.OSVAR }}
           TF_VAR_benchmark_type: ${{ vars.BENCHMARK_TYPE }}
