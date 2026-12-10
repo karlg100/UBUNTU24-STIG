@@ -13,23 +13,23 @@
     - NIST800-53R4_SC-13
     - fips
   block:
-    - name: "HIGH | UBTU-24-600030 | PATCH | Ubuntu 24.04 LTS must implement NIST FIPS-validated cryptography to protect classified information and for the following: To provision digital signatures, to generate cryptographic hashes, and to protect unclassified information requiring confidentiality and cryptographic protection in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards. | Enable FIPS"
+    - name: "HIGH | UBTU-24-600030 | PATCH | Ubuntu 24.04 LTS must implement NIST FIPS-validated cryptography to protect classified information and for the following: To provision digital signatures, to generate cryptographic hashes, and to protect unclassified information requiring confidentiality and cryptographic protection in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards. | Check FIPS service status"
       when:
         - ubtu24stig_subscribed
         - ubtu24stig_disruption_high
-      ansible.builtin.lineinfile:
-        path: /proc/sys/crypto/fips_enabled
-        create: true
-        regexp: 0
-        line: 1
-        mode: 'ugo-wx'
+      ansible.builtin.command: pro status --format json
+      changed_when: false
+      check_mode: false
+      register: discovered_pro_fips_status
 
     - name: "HIGH | UBTU-24-600030 | PATCH | Ubuntu 24.04 LTS must implement NIST FIPS-validated cryptography to protect classified information and for the following: To provision digital signatures, to generate cryptographic hashes, and to protect unclassified information requiring confidentiality and cryptographic protection in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards. | Pro Enable FIPS"
       when:
         - ubtu24stig_subscribed
         - ubtu24stig_disruption_high
-      ansible.builtin.command: pro enable fips-updates
+        - (discovered_pro_fips_status.stdout | from_json).services | selectattr('name', 'equalto', 'fips-updates') | selectattr('status', 'equalto', 'enabled') | list | length == 0
+      ansible.builtin.command: pro enable fips-updates --assume-yes
       changed_when: true
+      notify: Change_requires_reboot
 
     - name: "HIGH | UBTU-24-600030 | WARN | Ubuntu 24.04 LTS must implement NIST FIPS-validated cryptography to protect classified information and for the following: To provision digital signatures, to generate cryptographic hashes, and to protect unclassified information requiring confidentiality and cryptographic protection in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards. | Warning"
       when:
