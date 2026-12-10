@@ -524,12 +524,13 @@
     - name: MEDIUM | UBTU-24-300021 | AUDIT | Ubuntu 24.04 LTS must require users to reauthenticate for privilege escalation or when changing roles. | capture config
       ansible.builtin.shell: |
         set -o pipefail
-        grep -Ei '^[^#]*!authenticate' /etc/sudoers /etc/sudoers.d 2>/dev/null | cut -d':' -f1 | sort -u
+        grep -rilE '^[^#]*!authenticate' /etc/sudoers /etc/sudoers.d
       args:
         executable: "{{ ubtu24stig_shell_executable }}"
       become: true
       changed_when: false
-      failed_when: discovered_sudo_authenticate.rc not in [ 0, 1, 2 ]
+      check_mode: false
+      failed_when: discovered_sudo_authenticate.rc not in [ 0, 1 ]
       register: discovered_sudo_authenticate
 
     - name: MEDIUM | UBTU-24-300021 | PATCH | Ubuntu 24.04 LTS must require users to reauthenticate for privilege escalation or when changing roles.
@@ -538,8 +539,8 @@
         - ubtu24stig_disruption_high
       ansible.builtin.replace:
         path: "{{ item }}"
-        regexp: '^((?!#|{% for name in ubtu24stig_sudoers_exclude_nopasswd_list %}{{ name }}{% if not loop.last -%}|{%- endif -%}{% endfor %}).*)!authenticate(.*)'
-        replace: '\1\3'
+        regexp: '^([^#\n]*)!authenticate\b'
+        replace: '\1authenticate'
         validate: '/usr/sbin/visudo -cf %s'
       loop: "{{ discovered_sudo_authenticate.stdout_lines }}"
 
