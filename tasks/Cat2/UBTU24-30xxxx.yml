@@ -124,7 +124,7 @@
         - ubtu24stig_disruption_high
       ansible.builtin.file:
         path: "{{ item }}"
-        state: file
+        # Preserve the discovered directory type and its existing mode.
         owner: root
       loop: "{{ discovered_system_lib_dirs_owner.stdout_lines }}"
 
@@ -207,7 +207,7 @@
     - name: MEDIUM | UBTU-24-300010 | AUDIT | Ubuntu 24.04 LTS library directories must be group-owned by root. | Discover
       ansible.builtin.shell: |
         set -o pipefail
-        find /lib /usr/lib /lib64 ! -group root -type d -exec stat -c "%n" '{}' \;
+        find /lib /usr/lib /lib64 /usr/lib64 ! -group root -type d -exec stat -c "%n" '{}' \;
       args:
         executable: "{{ ubtu24stig_shell_executable }}"
       changed_when: false
@@ -220,7 +220,7 @@
         - ubtu24stig_disruption_high
       ansible.builtin.file:
         path: "{{ item }}"
-        state: file
+        # Preserve the discovered directory type and its existing mode.
         group: root
       loop: "{{ discovered_system_lib_dirs_group.stdout_lines }}"
 
