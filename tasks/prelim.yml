@@ -94,11 +94,12 @@
   tags: passwords
   ansible.builtin.shell: |
     set -o pipefail
-    cat /etc/shadow | awk -F: '($2 == "" ) {j++;print $1; } END {exit j}'
+    awk -F: '$2 == "" { print $1 }' /etc/shadow
   args:
     executable: "{{ ubtu24stig_shell_executable }}"
   changed_when: false
-  failed_when: prelim_empty_password_accounts.rc not in [ 0, 1 ]
+  failed_when: prelim_empty_password_accounts.rc != 0
+  check_mode: false
   register: prelim_empty_password_accounts
 
 - name: "PRELIM | Gather UID 0 accounts other than root"
