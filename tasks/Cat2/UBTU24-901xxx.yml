@@ -239,13 +239,23 @@
       args:
         executable: "{{ ubtu24stig_shell_executable }}"
       changed_when: false
+      check_mode: false
       failed_when: discovered_auditd_logfile.rc not in [ 0, 1 ]
       register: discovered_auditd_logfile
 
+    - name: MEDIUM | UBTU-24-901300 | AUDIT | Discover active and rotated audit logs
+      ansible.builtin.find:
+        paths: "{{ discovered_auditd_logfile.stdout | dirname }}"
+        recurse: true
+        hidden: true
+        file_type: file
+      register: discovered_auditd_logfile_files
+
     - name: MEDIUM | UBTU-24-901300 | PATCH | Ubuntu 24.04 LTS must be configured so that audit log files are not read or write-accessible by unauthorized users.
       ansible.builtin.file:
-        path: "{{ discovered_auditd_logfile.stdout }}"
-        mode: 'go-rwx'
+        path: "{{ item.path }}"
+        mode: 'u-x,go-rwx'
+      loop: "{{ discovered_auditd_logfile_files.files }}"
 
 - name: MEDIUM | UBTU-24-901310 | PATCH | Ubuntu 24.04 LTS must be configured to permit only authorized users ownership of the audit log files.
   when: ubtu24stig_901310
@@ -270,13 +280,23 @@
       args:
         executable: "{{ ubtu24stig_shell_executable }}"
       changed_when: false
+      check_mode: false
       failed_when: discovered_auditd_logfile_owner.rc not in [ 0, 1 ]
       register: discovered_auditd_logfile_owner
 
+    - name: MEDIUM | UBTU-24-901310 | AUDIT | Discover active and rotated audit logs
+      ansible.builtin.find:
+        paths: "{{ discovered_auditd_logfile_owner.stdout | dirname }}"
+        recurse: true
+        hidden: true
+        file_type: file
+      register: discovered_auditd_logfile_owner_files
+
     - name: MEDIUM | UBTU-24-901310 | PATCH | Ubuntu 24.04 LTS must be configured to permit only authorized users ownership of the audit log files.
       ansible.builtin.file:
-        path: "{{ discovered_auditd_logfile_owner.stdout }}"
+        path: "{{ item.path }}"
         owner: root
+      loop: "{{ discovered_auditd_logfile_owner_files.files }}"
 
 - name: MEDIUM | UBTU-24-901350 | PATCH | Ubuntu 24.04 LTS must permit only authorized groups ownership of the audit log files.
   when: ubtu24stig_901350
