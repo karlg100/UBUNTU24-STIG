@@ -159,7 +159,7 @@
     - name: MEDIUM | UBTU-24-300009 | AUDIT | Ubuntu 24.04 LTS library files must be group-owned by root or a system account. | Discover
       ansible.builtin.shell: |
         set -o pipefail
-        find /lib /usr/lib /lib64 /usr/lib64 -type f -uid +"{{ min_int_uid }}"  -exec stat -c "%n" '{}' \;
+        find /lib /usr/lib /lib64 /usr/lib64 -type f -gid +"{{ (min_int_gid | int) - 1 }}"  -exec stat -c "%n" '{}' \;
       args:
         executable: "{{ ubtu24stig_shell_executable }}"
       changed_when: false
@@ -351,7 +351,7 @@
     - name: MEDIUM | UBTU-24-300013 | AUDIT | Ubuntu 24.04 LTS must have system commands group-owned by root or a system account. | Discover
       ansible.builtin.shell: |
         set -o pipefail
-        find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin -type f -uid +"{{ min_int_uid }}" -exec stat -c "%n" '{}' \;
+        find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin -type f -gid +"{{ (min_int_gid | int) - 1 }}" -exec stat -c "%n" '{}' \;
       args:
         executable: "{{ ubtu24stig_shell_executable }}"
       changed_when: false
@@ -365,7 +365,7 @@
       ansible.builtin.file:
         path: "{{ item }}"
         state: file
-        owner: root
+        group: root
       loop: "{{ discovered_system_bin_files_group_owner.stdout_lines }}"
 
     - name: MEDIUM | UBTU-24-300013 | AUDIT | Ubuntu 24.04 LTS must have system commands group-owned by root or a system account. | Warning

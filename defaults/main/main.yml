@@ -75,6 +75,8 @@ ubtu24stig_discover_int_uid: true
 # Note that the value will be dynamically overwritten if variable `ubtu24stig_discover_int_uid` has
 # been set to `true`.
 min_int_uid: 1000
+# Minimum GID for non-system groups, used by system file group-ownership checks.
+min_int_gid: 1000
 ### Controls:
 # - Ensure local interactive user home directories exist
 # - Ensure local interactive users own their home directories
