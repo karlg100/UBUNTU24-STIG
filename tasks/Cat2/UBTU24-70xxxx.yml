@@ -495,7 +495,7 @@
     - name: MEDIUM | UBTU-24-700310 | PATCH | Ubuntu 24.04 LTS must implement address space layout randomization to protect its memory from unauthorized code execution | remove existing bad settings
       ansible.builtin.replace:
         path: "{{ item.path | default(item) }}"
-        regexp: ^\s*kernel.randomize_va_space\s*=\s*[ 0, 1 ]
+        regexp: ^[ \t]*kernel\.randomize_va_space[ \t]*=[ \t]*[01][ \t]*(?:\#.*)?$
         replace: ''
       with_items:
         - "{{ discovered_kernel_sysctl_conf_files.files | map(attribute='path') }}"
