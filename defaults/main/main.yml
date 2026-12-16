@@ -461,7 +461,13 @@ ubtu24stig_passwd_hash_algo: sha512  # pragma: allowlist secret
 ubtu24stig_passwd_rounds: 100000
 ubtu24stig_pass_difok: '8'  # 8 is minimum for STIG
 ubtu24stig_pass_min_days: '1'
-ubtu24stig_pass_max_days: '60'
+# V1R7 prescribes 180 days; V1R6 prescribed 60. Keep this fallback
+# aligned with the official requirement when supporting another benchmark release.
+# benchmark_version uses vMAJOR.MINOR.PATCH. Inventory and extra vars can override it.
+# Preserve valid shorter local maximum ages; this variable is a ceiling, not a forced value.
+ubtu24stig_pass_max_days: >-
+  {{ 180 if (benchmark_version | regex_replace('^v', '')) is
+     ansible.builtin.version('1.7.0', '>=', version_type='semver') else 60 }}
 ubtu24stig_pass_minlen: '15'  # 15 is minimum for STIG
 
 ##############

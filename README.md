@@ -182,6 +182,38 @@ default                    : ok=270  changed=23   unreachable=0    failed=0    s
 
 This role is designed that the end user should not have to edit the tasks themselves. All customizing should be done via the defaults/main.yml file or with extra vars within the project, job, workflow, etc.
 
+### Maximum password lifetime
+
+`ubtu24stig_pass_max_days` defaults to 60 before `v1.7.0`, and 180 from that
+release, using the declared dotted `benchmark_version`. The current role identity
+is unchanged; this setting does not upgrade the full role. Re-check the default
+when another benchmark is supported. The V1R7 title/fix prescribe 180, but its
+check says values below 180 are findings. A preserved shorter policy may therefore
+still produce a literal-check finding; the task does not weaken local policy to
+avoid that discrepancy.
+
+`ubtu24stig_pass_max_days` is a ceiling, not a command to normalize every host to
+that value. A single valid positive local `PASS_MAX_DAYS` at or below the ceiling
+is left byte-for-byte unchanged. A larger value or exact `-1` (unlimited) is
+tightened to the ceiling. A missing directive gets an active entry; commented
+entries are preserved. A missing whole file retains the existing failure behavior.
+
+The selected variable must be a canonical positive decimal integer no greater than
+2147483647. Normal inventory/group/host and extra-vars precedence applies; the task
+never rewrites this public variable from the observed file. Native decimal, optional
+plus, octal and hexadecimal file tokens are interpreted using their actual bases
+(for example, `030` means 24). Zero, duplicate active directives, empty/malformed
+values, inline comments, NUL bytes, unsupported negative values and integer overflow fail
+with a diagnostic before any file write. Raw LF lines and complete ASCII directive
+syntax are validated before interpreting a token; Unicode comments remain allowed.
+Zero can force expiry and is not raised.
+
+The existing category/rule/tag gates and audit exports are retained. This task changes
+new-account defaults only; it does not modify existing accounts' password-age fields.
+Use the native variable for an operator policy override; do not change the benchmark
+identity just to choose a password lifetime. The external audit applies its own
+release-specific checks independently.
+
 ## Tags
 
 There are many tags available for added control precision. Each control has its own set of tags noting what level, what OS element it relates to, whether it's a patch or audit, and the rule number. Additionally, NIST references follow a specific conversion format for consistency and clarity.

@@ -275,7 +275,7 @@
     regexp: (?i)^(#|)\s*PASS_MIN_DAYS\s\d*
     line: "PASS_MIN_DAYS {{ ubtu24stig_pass_min_days }}"
 
-- name: MEDIUM | UBTU-24-400310 | PATCH | Ubuntu 24.04 LTS must enforce a 60-day maximum password lifetime restriction. Passwords for new users must have a 60-day maximum password lifetime restriction.
+- name: MEDIUM | UBTU-24-400310 | PATCH | Enforce the maximum password lifetime without raising a shorter local policy.
   when: ubtu24stig_400310
   tags:
     - UBTU-24-400310
@@ -288,10 +288,62 @@
     - V-270731
     - NIST800-53R4_NA
     - account
-  ansible.builtin.lineinfile:
-    path: /etc/login.defs
-    regexp: (?i)^(#|)\s*PASS_MAX_DAYS\s\d*
-    line: "PASS_MAX_DAYS {{ ubtu24stig_pass_max_days }}"
+  vars:
+    _ubtu24stig_max_age_line_feed: "\n"
+    _ubtu24stig_max_age_lines: '{{ (_ubtu24stig_max_age_read.content | b64decode).split(_ubtu24stig_max_age_line_feed) | select(''match'', ''^\s*PASS_MAX_DAYS'') | list }}'
+    _ubtu24stig_max_age_token: '{{ (_ubtu24stig_max_age_lines | first | default('''')) | regex_replace(''^[ \t]*PASS_MAX_DAYS[ \t]*'', '''') | regex_replace(''[ \t\r]+$'', '''') }}'
+    _ubtu24stig_max_age_value: '{{ (_ubtu24stig_max_age_token | int(base=16)) if (_ubtu24stig_max_age_token is match(''^[+]?0[xX]'')) else ((_ubtu24stig_max_age_token | int(base=8)) if (_ubtu24stig_max_age_token is match(''^[+]?0[0-7]*$'')) else (_ubtu24stig_max_age_token | int(base=10))) }}'
+    _ubtu24stig_max_age_nul: "\0"
+  block:
+    - name: Validate the selected maximum password-age ceiling
+      ansible.builtin.assert:
+        that:
+          - (ubtu24stig_pass_max_days | string) is match('^[1-9][0-9]*$')
+          - (ubtu24stig_pass_max_days | string) == (ubtu24stig_pass_max_days | int | string)
+          - ubtu24stig_pass_max_days | int <= 2147483647
+        fail_msg: ubtu24stig_pass_max_days must be a positive canonical decimal integer no greater than 2147483647. No password-age file change was made.
+        quiet: true
+    - name: Read the current maximum password-age setting
+      ansible.builtin.slurp:
+        src: /etc/login.defs
+      register: _ubtu24stig_max_age_read
+    - name: Reject NUL bytes before interpreting the password-age file
+      ansible.builtin.assert:
+        that:
+          - _ubtu24stig_max_age_nul not in (_ubtu24stig_max_age_read.content | b64decode)
+        fail_msg: A NUL byte was found in /etc/login.defs. Native parsing is ambiguous; no file change was made.
+        quiet: true
+    - name: Require one unambiguous active maximum password-age directive
+      ansible.builtin.assert:
+        that:
+          - _ubtu24stig_max_age_lines | length <= 1
+        fail_msg: Multiple active PASS_MAX_DAYS directives were found in /etc/login.defs. Resolve the ambiguity before applying the ceiling; no file change was made.
+        quiet: true
+    - name: Require a supported native maximum password-age value
+      ansible.builtin.assert:
+        that:
+          - (_ubtu24stig_max_age_lines | length == 0) or ((_ubtu24stig_max_age_lines | first) is match('^[ \t]*PASS_MAX_DAYS[ \t]+(?:-1|[+]?(?:0[xX][0-9a-fA-F]+|0[0-7]*|[1-9][0-9]*))[ \t\r]*$'))
+        fail_msg: PASS_MAX_DAYS must contain one native integer token or exact -1. Empty, malformed, inline-comment and unsupported negative values require review; no file change was made.
+        quiet: true
+    - name: Reject maximum password-age values outside the native integer range
+      ansible.builtin.assert:
+        that:
+          - (_ubtu24stig_max_age_lines | length == 0) or (_ubtu24stig_max_age_value | int <= 2147483647)
+        fail_msg: PASS_MAX_DAYS exceeds the native integer range (2147483647). It cannot be safely interpreted; no file change was made.
+        quiet: true
+    - name: Preserve the special zero-day password-age policy for manual review
+      ansible.builtin.assert:
+        that:
+          - (_ubtu24stig_max_age_lines | length == 0) or (_ubtu24stig_max_age_value | int != 0)
+        fail_msg: PASS_MAX_DAYS resolves to zero, which can force password expiry. Refusing to increase this special policy; no file change was made.
+        quiet: true
+    - name: Set a missing or excessive maximum password age without raising a shorter policy
+      ansible.builtin.lineinfile:
+        path: /etc/login.defs
+        regexp: ^[ \t]*PASS_MAX_DAYS(?:[ \t].*|$)
+        line: PASS_MAX_DAYS {{ ubtu24stig_pass_max_days }}
+      when:
+        - (_ubtu24stig_max_age_lines | length == 0) or (_ubtu24stig_max_age_value | int == -1) or (_ubtu24stig_max_age_value | int > ubtu24stig_pass_max_days | int)
 
 - name: MEDIUM | UBTU-24-400320 | PATCH | Ubuntu 24.04 LTS must enforce a minimum 15-character password length.
   when: ubtu24stig_400320
