@@ -252,10 +252,45 @@
     - V-270729
     - NIST800-53R4_NA
     - password
-  ansible.builtin.lineinfile:
-    path: /etc/security/pwquality.conf
-    regexp: (?i)^(#|)difok\s*=
-    line: 'difok = {{ ubtu24stig_pass_difok }}'
+  block:
+    - name: MEDIUM | UBTU-24-400290 | AUDIT | Find password-quality snippets
+      ansible.builtin.find:
+        paths: /etc/security/pwquality.conf.d
+        patterns: '*.conf'
+        file_type: any
+        hidden: true
+      register: ubtu24stig_difok_snippets
+
+    - name: MEDIUM | UBTU-24-400290 | AUDIT | Inspect password-quality files and symlink targets
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        follow: true
+      loop: >-
+        {{ ['/etc/security/pwquality.conf'] +
+           (ubtu24stig_difok_snippets.files | map(attribute='path') | list) }}
+      register: ubtu24stig_difok_files
+
+    - name: MEDIUM | UBTU-24-400290 | AUDIT | Read existing changed-character requirements
+      ansible.builtin.slurp:
+        src: "{{ item.path }}"
+      loop: >-
+        {{ ubtu24stig_difok_files.results | map(attribute='stat') |
+           selectattr('isreg', 'defined') | selectattr('isreg') | list }}
+      loop_control:
+        label: "{{ item.path }}"
+      register: ubtu24stig_difok_sources
+
+    - name: MEDIUM | UBTU-24-400290 | PATCH | Reconcile changed-character requirements
+      ansible.builtin.copy:
+        dest: "{{ item.path }}"
+        content: "{{ item.content }}"
+        mode: "{{ item.mode }}"
+        follow: true
+      loop: >-
+        {{ ubtu24stig_difok_sources.results |
+           ubtu24stig_difok_plan(ubtu24stig_pass_difok, ubtu24stig_pass_difok_preserve_stronger | bool) }}
+      loop_control:
+        label: "{{ item.path }}"
 
 - name: MEDIUM | UBTU-24-400300 | PATCH | Ubuntu 24.04 LTS must enforce 24 hours/1 day as the minimum password lifetime. Passwords for new users must have a 24 hours/1 day minimum password lifetime restriction.
   when: ubtu24stig_400300

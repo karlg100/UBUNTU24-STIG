@@ -460,6 +460,10 @@ ubtu24stig_passwd_hash_algo: sha512  # pragma: allowlist secret
 # increases password hashing cost on every set and check; lowering it is a finding.
 ubtu24stig_passwd_rounds: 100000
 ubtu24stig_pass_difok: '8'  # 8 is minimum for STIG
+# Positive difok values are floors across the main file and snippets. Set false
+# only to deliberately replace a stronger policy with the exact selected value.
+# Nonpositive values are explicit policy exceptions; 0 disables similarity checks.
+ubtu24stig_pass_difok_preserve_stronger: true
 ubtu24stig_pass_min_days: '1'
 ubtu24stig_pass_max_days: '60'
 ubtu24stig_pass_minlen: '15'  # 15 is minimum for STIG
